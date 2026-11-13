@@ -63,6 +63,10 @@ public class FpsCamera : Camera
         // TODO 5.5 (a): deplasarea pe orizontală modifică yaw, cea pe verticală modifică pitch.
         //               Atenție: pe ecran Y crește în jos, iar pitch pozitiv înseamnă privire în sus.
         //               Apoi limitați pitch-ul la intervalul [-MaxPitch, MaxPitch].
+        Yaw += mouseDelta.X * MouseSensitivity;
+        Pitch -= mouseDelta.Y * MouseSensitivity;
+
+        Pitch = Math.Clamp(Pitch, -MaxPitch, MaxPitch);
 
 
         UpdateVectors();
@@ -77,11 +81,41 @@ public class FpsCamera : Camera
 
         // --- 3. Deplasarea: W A S D ---------------------------------------------------
 
-        // TODO 5.6: direcția "înainte" (în modul mers: proiecția lui Front pe planul orizontal),
-        //           apoi deplasarea cu viteză constantă, independentă de numărul de cadre pe secundă.
-        //           Pași: (1) forward; (2) vectorul "move" = suma direcțiilor tastelor apăsate
-        //           (W +forward, S -forward, D +_right, A -_right); (3) normalizați "move";
-        //           (4) _position += move * viteză * dt (viteza crește de SprintFactor ori cu Shift stânga).
+        // TODO 5.6: deplasarea camerei cu W A S D
+
+        // Direcția înainte, proiectată pe planul orizontal
+        Vector3 forward = new Vector3(_front.X, 0.0f, _front.Z);
+        forward = Vector3.Normalize(forward);
+
+        // Calcularea direcției de deplasare
+        Vector3 move = Vector3.Zero;
+
+        if (keyboard.IsKeyDown(Keys.W))
+            move += forward;
+
+        if (keyboard.IsKeyDown(Keys.S))
+            move -= forward;
+
+        if (keyboard.IsKeyDown(Keys.D))
+            move += _right;
+
+        if (keyboard.IsKeyDown(Keys.A))
+            move -= _right;
+
+        // Normalizarea pentru viteză constantă pe diagonală
+        if (move.LengthSquared > 0.0f)
+        {
+            move = Vector3.Normalize(move);
+
+            // Shift stânga mărește viteza
+            float speed = MoveSpeed;
+
+            if (keyboard.IsKeyDown(Keys.LeftShift))
+                speed *= SprintFactor;
+
+            // Deplasarea independentă de FPS
+            _position += move * speed * dt;
+        }
 
         // TODO 5.7 (facultativ): în zbor liber (FreeFly), "forward" este chiar _front,
         //           iar Space urcă și Ctrl stânga coboară (pe axa Y a lumii, WorldUp).
@@ -92,12 +126,22 @@ public class FpsCamera : Camera
     /// </summary>
     private void UpdateVectors()
     {
-        // TODO 5.5 (b): Front din yaw și pitch (formula din secțiunea 5.2), apoi Right și Up
-        //               prin produse vectoriale; toți trei normalizați.
-        //               Până atunci camera privește mereu spre -Z.
-        _front = -Vector3.UnitZ;
-        _right = Vector3.UnitX;
-        _up = Vector3.UnitY;
+        // TODO 5.5 (b): transformarea unghiurilor în radiani
+        float yawRad = MathHelper.DegreesToRadians(Yaw);
+        float pitchRad = MathHelper.DegreesToRadians(Pitch);
+
+        // Calcularea direcției Front
+        Vector3 front = new Vector3(
+            MathF.Cos(yawRad) * MathF.Cos(pitchRad),
+            MathF.Sin(pitchRad),
+            MathF.Sin(yawRad) * MathF.Cos(pitchRad)
+        );
+
+        _front = Vector3.Normalize(front);
+
+        // Calcularea vectorilor Right și Up
+        _right = Vector3.Normalize(Vector3.Cross(_front, WorldUp));
+        _up = Vector3.Normalize(Vector3.Cross(_right, _front));
     }
 
     public override void Reset()

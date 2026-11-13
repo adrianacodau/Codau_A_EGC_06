@@ -125,8 +125,29 @@ public static class Shapes
                 new Vector3(h, -h, h), new Vector3(h, -h, -h), new Vector3(h, h, -h), new Vector3(h, h, h),
                 new Color4(1.0f, 0.2f, 0.2f, 1.0f));
 
-        // TODO 5.3: fețele 2..5. Pentru fiecare față, imaginați-vă că o priviți din afara cubului
-        //           și stabiliți direcțiile "dreapta" și "sus" (ca în comentariile de mai sus).
+        // Fața 2: -Z (spate). Dreapta = -X, sus = +Y.
+        AddFace(vertices, indices, 2,
+                new Vector3(h, -h, -h), new Vector3(-h, -h, -h),
+                new Vector3(-h, h, -h), new Vector3(h, h, -h),
+                new Color4(1.0f, 1.0f, 0.2f, 1.0f));
+
+        // Fața 3: -X (stânga). Dreapta = +Z, sus = +Y.
+        AddFace(vertices, indices, 3,
+                new Vector3(-h, -h, -h), new Vector3(-h, -h, h),
+                new Vector3(-h, h, h), new Vector3(-h, h, -h),
+                new Color4(0.2f, 1.0f, 1.0f, 1.0f));
+
+        // Fața 4: +Y (sus). Dreapta = +X, sus = -Z.
+        AddFace(vertices, indices, 4,
+                new Vector3(-h, h, h), new Vector3(h, h, h),
+                new Vector3(h, h, -h), new Vector3(-h, h, -h),
+                new Color4(0.2f, 1.0f, 0.2f, 1.0f));
+
+        // Fața 5: -Y (jos). Dreapta = +X, sus = +Z.
+        AddFace(vertices, indices, 5,
+                new Vector3(-h, -h, -h), new Vector3(h, -h, -h),
+                new Vector3(h, -h, h), new Vector3(-h, -h, h),
+                new Color4(1.0f, 0.2f, 1.0f, 1.0f));
 
         return new Mesh(vertices, indices);
     }
@@ -156,10 +177,10 @@ public static class Shapes
                 float u = (float)j / slices;                      // 0 .. 1 în jurul sferei
                 float longitude = u * 2.0f * MathF.PI;            // 0° .. 360°
 
-                // TODO 5.4 (a): poziția vârfului (coordonate sferice -> carteziene, secțiunea 2.2)
-                float x = 0.0f;
-                float y = 0.0f;
-                float z = 0.0f;
+                // TODO 5.4 (a): coordonate sferice -> carteziene
+                float x = radius * MathF.Cos(latitude) * MathF.Cos(longitude);
+                float y = radius * MathF.Sin(latitude);
+                float z = radius * MathF.Cos(latitude) * MathF.Sin(longitude);
 
                 SetVertex(vertices, i * columns + j, x, y, z, u, v, 0.35f);
             }
@@ -176,8 +197,15 @@ public static class Shapes
                 uint topLeft = bottomLeft + (uint)columns;
                 uint topRight = topLeft + 1;
 
-                // TODO 5.4 (b): cele două triunghiuri ale celulei, în sens trigonometric privite din afară
-                //               (6 indici: indices[k++] = ...)
+                // TODO 5.4 (b): primul triunghi
+                indices[k++] = bottomLeft;
+                indices[k++] = bottomRight;
+                indices[k++] = topRight;
+
+                // Al doilea triunghi
+                indices[k++] = topRight;
+                indices[k++] = topLeft;
+                indices[k++] = bottomLeft;
             }
         }
 
