@@ -144,6 +144,25 @@ public class FpsCamera : Camera
         _up = Vector3.Normalize(Vector3.Cross(_right, _front));
     }
 
+    public void SetPose(Vector3 position, Vector3 front)
+    {
+        // Preluam pozitia camerei
+        _position = position;
+
+        // Calculam unghiurile din directia privirii
+        front = Vector3.Normalize(front);
+
+        Pitch = MathHelper.RadiansToDegrees(
+            MathF.Asin(Math.Clamp(front.Y, -1.0f, 1.0f)));
+
+        Yaw = MathHelper.RadiansToDegrees(
+            MathF.Atan2(front.Z, front.X));
+
+        // Limitam pitch-ul si actualizam vectorii
+        Pitch = Math.Clamp(Pitch, -MaxPitch, MaxPitch);
+        UpdateVectors();
+    }
+
     public override void Reset()
     {
         _position = StartPosition;
