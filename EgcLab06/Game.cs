@@ -67,6 +67,7 @@ public class Game : GameWindow
         _scenes.Add(new LabScene());
         // TEMA: Varianta B - Evită obstacolele
         _scenes.Add(new ObstacleScene());
+        _scenes.Add(new CityDriveScene());
 
         foreach (Scene scene in _scenes)
         {
@@ -138,6 +139,12 @@ public class Game : GameWindow
 
         // 3. Scena, cu timpul de JOC (0 în pauză, scalat cu TimeScale).
         ActiveScene.Update(_clock.DeltaTime, _input);
+        // Actualizarea camerei pentru scena City Drive
+        if (ActiveScene is CityDriveScene)
+        {
+            _camera.Position = ActiveScene.CameraPosition;
+            _camera.Target = ActiveScene.CameraTarget;
+        }
 
         // Titlul și contorul de cadre folosesc timpul REAL: trebuie să meargă și în pauză.
         UpdateTitle(_clock.RealDeltaTime);

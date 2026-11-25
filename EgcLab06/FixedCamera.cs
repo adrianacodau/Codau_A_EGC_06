@@ -17,8 +17,23 @@ public sealed class FixedCamera
     public float Far = 200.0f;
     public float AspectRatio { get; private set; } = 16.0f / 10.0f;
 
-    public Matrix4 ViewMatrix => Matrix4.LookAt(Position, Target, Vector3.UnitY);
+    public Matrix4 ViewMatrix
+    {
+        get
+        {
+            Vector3 direction = (Target - Position).Normalized();
 
+            Vector3 up = Vector3.UnitY;
+
+            // Evitam paralelismul la vederea verticala
+            if (MathF.Abs(Vector3.Dot(direction, up)) > 0.9999f)
+            {
+                up = -Vector3.UnitZ;
+            }
+
+            return Matrix4.LookAt(Position, Target, up);
+        }
+    }
     public Matrix4 ProjectionMatrix =>
         Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(FieldOfView), AspectRatio, Near, Far);
 
